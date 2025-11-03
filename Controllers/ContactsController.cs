@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace AgendaApi.Controllers;
 
 [ApiController]
-[Authorize]
+// [Authorize]
 [Route("api/[controller]")]
 public class ContactsController : ControllerBase
 {
@@ -22,7 +22,8 @@ public class ContactsController : ControllerBase
   public async Task<ActionResult<IEnumerable<Contact>>> GetAll(
     [FromQuery] string? name,
     [FromQuery] string? email,
-    [FromQuery] string? phone)
+    [FromQuery] string? phone,
+    [FromQuery] string? search)
 
   {
     
@@ -36,8 +37,18 @@ public class ContactsController : ControllerBase
         query = query.Where(c => EF.Functions.Like(c.Email, $"%{email}%"));
 
     if (!string.IsNullOrWhiteSpace(phone))
-        query = query.Where(c => EF.Functions.Like(c.Phone, $"%{phone}%"));
-    
+      query = query.Where(c => EF.Functions.Like(c.Phone, $"%{phone}%"));
+
+    if (!string.IsNullOrWhiteSpace(search))
+      {
+        var term = $"%{search}%";
+        query = query.Where(c =>
+            EF.Functions.Like(c.Name, term.ToLower()) ||
+            EF.Functions.Like(c.Email, term.ToLower()) ||
+            EF.Functions.Like(c.Phone, term.ToLower())
+        );
+    }
+
     var contacts = await query
         .OrderBy(c => c.Name)
         .ToListAsync();
@@ -57,7 +68,7 @@ public class ContactsController : ControllerBase
     }
     
     [HttpPost]
-    public async Task<ActionResult<Contact>> Create(Contact contact)
+    public async Task<ActionResult<Contact>> Create([FromBody] Contact contact)
     {
         _context.Contacts.Add(contact);
         await _context.SaveChangesAsync();

@@ -8,6 +8,15 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddCors(options =>
+{
+  options.AddPolicy("AllowQuasar",
+      policy => policy
+          .AllowAnyOrigin()
+          .AllowAnyHeader()
+          .AllowAnyMethod());
+});
+
 var key = Encoding.ASCII.GetBytes("V4I3fTB6wgrKzwK8K9BwLjetYhyObGB7TqUugO4xQjq");
 
 builder.Services.AddAuthentication(opt =>
@@ -36,6 +45,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+app.UseCors("AllowQuasar");
 
 app.UseHttpsRedirection();
 // Autenticação
