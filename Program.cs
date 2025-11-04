@@ -38,7 +38,7 @@ builder.Services.AddAuthentication(opt =>
 });
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite("Data Source=agenda.db"));
+    options.UseSqlite("Data Source=data/agenda.db"));
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
